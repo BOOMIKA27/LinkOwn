@@ -1,0 +1,46 @@
+{
+  "entities": {
+    "links": {
+      "title": "Shortened Link",
+      "description": "A document representing a shortened URL and its configuration.",
+      "type": "object",
+      "properties": {
+        "shortId": { "type": "string", "description": "The unique short identifier for the link." },
+        "customSlug": { "type": "string", "description": "An optional custom identifier for the link." },
+        "originalUrl": { "type": "string", "description": "The target URL to redirect to." },
+        "creatorUid": { "type": "string", "description": "The UID of the user who created the link." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "When the link was created." },
+        "expiresAt": { "type": "string", "format": "date-time", "description": "Optional expiration date for the link." },
+        "isActive": { "type": "boolean", "description": "Whether the link is currently active." },
+        "title": { "type": "string", "description": "An optional title for the link." },
+        "clickCount": { "type": "integer", "description": "The total number of clicks recorded." }
+      },
+      "required": ["shortId", "originalUrl", "creatorUid", "createdAt", "clickCount", "isActive"]
+    },
+    "clicks": {
+      "title": "Click Event",
+      "description": "A record of a single click on a shortened link.",
+      "type": "object",
+      "properties": {
+        "linkId": { "type": "string", "description": "The ID of the link that was clicked." },
+        "timestamp": { "type": "string", "format": "date-time", "description": "When the click occurred." },
+        "browser": { "type": "string", "description": "The browser used for the click." },
+        "os": { "type": "string", "description": "The operating system used for the click." },
+        "device": { "type": "string", "description": "The device type used for the click." },
+        "referrer": { "type": "string", "description": "The HTTP referrer for the click." },
+        "country": { "type": "string", "description": "The country of the click (if available)." }
+      },
+      "required": ["linkId", "timestamp"]
+    }
+  },
+  "firestore": {
+    "/links/{linkId}": {
+      "schema": "links",
+      "description": "Collection of shortened links."
+    },
+    "/links/{linkId}/clicks/{clickId}": {
+      "schema": "clicks",
+      "description": "Subcollection of click events for a specific link."
+    }
+  }
+}

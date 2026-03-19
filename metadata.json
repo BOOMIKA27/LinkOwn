@@ -1,0 +1,5 @@
+{
+  "name": "LinkOwn",
+  "description": "A privacy-first, self-hosted URL shortener with advanced analytics and institutional link management.",
+  "requestFramePermissions": []
+}

@@ -1,0 +1,45 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Helper functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    match /links/{linkId} {
+      // Publicly readable for redirection
+      allow get: if true;
+      
+      // Only owner can list their links
+      allow list: if isAuthenticated() && resource.data.creatorUid == request.auth.uid;
+      
+      // Only authenticated users can create links
+      allow create: if isAuthenticated() 
+        && request.resource.data.creatorUid == request.auth.uid
+        && request.resource.data.clickCount == 0
+        && request.resource.data.isActive == true;
+      
+      // Allow public increment of clickCount, but owner can edit everything
+      allow update: if (isAuthenticated() && resource.data.creatorUid == request.auth.uid)
+        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['clickCount'])
+            && request.resource.data.clickCount == resource.data.clickCount + 1);
+      
+      allow delete: if isAuthenticated() && resource.data.creatorUid == request.auth.uid;
+
+      match /clicks/{clickId} {
+        // Publicly writable for analytics
+        allow create: if true;
+        
+        // Only owner can read analytics
+        allow read: if isAuthenticated() && get(/databases/$(database)/documents/links/$(linkId)).data.creatorUid == request.auth.uid;
+        
+        allow update, delete: if false;
+      }
+    }
+  }
+}
